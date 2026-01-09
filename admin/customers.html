@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers - Bouvardia Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #9b59b6;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --sidebar: 250px;
+            --header: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar { width: var(--sidebar); background: var(--primary); color: white; position: fixed; height: 100vh; }
+        .main-content { flex: 1; margin-left: var(--sidebar); }
+        .admin-header { height: var(--header); background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .content-wrapper { padding: 30px; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-info { background: var(--info); }
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar);
+            background: var(--primary);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--accent);
+        }
+
+        .menu-icon {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .menu-text {
+            flex: 1;
+        }
+
+        .menu-badge {
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        /* Customers Grid */
+        .customers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .customer-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .customer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #eee;
+        }
+
+        .customer-card.premium {
+            border-left: 4px solid var(--warning);
+        }
+
+        .customer-card.vip {
+            border-left: 4px solid var(--accent);
+        }
+
+        .customer-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .customer-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #8e44ad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .customer-info {
+            flex: 1;
+        }
+
+        .customer-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .customer-email {
+            color: #777;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .customer-status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-active { background: rgba(39, 174, 96, 0.1); color: var(--success); }
+        .status-inactive { background: rgba(127, 140, 141, 0.1); color: #7f8c8d; }
+
+        .customer-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .customer-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .action-btn.view {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .action-btn.edit {
+            background: rgba(155, 89, 182, 0.1);
+            color: var(--accent);
+        }
+
+        .action-btn.delete {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Filters */
+        .filters-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Customer Segments */
+        .segments-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding: 5px 0;
+        }
+
+        .segment-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        .segment-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .segment-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+           <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="BouvardiaStore.html" class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <div class="logo-text">Bouvardia<span>Admin</span></div>
+                </a>
+                <button class="close-sidebar" id="closeSidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="menu-heading">Main</div>
+                <a href="dashboard.html" class="menu-item active">
+                    <i class="menu-icon fas fa-tachometer-alt"></i>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Store Management</div>
+                <a href="products.html" class="menu-item">
+                    <i class="menu-icon fas fa-shopping-bag"></i>
+                    <span class="menu-text">Products</span>
+                    <span class="menu-badge">45</span>
+                </a>
+                <a href="categories.html" class="menu-item">
+                    <i class="menu-icon fas fa-tags"></i>
+                    <span class="menu-text">Categories</span>
+                </a>
+                <a href="inventory.html" class="menu-item">
+                    <i class="menu-icon fas fa-boxes"></i>
+                    <span class="menu-text">Inventory</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Sales</div>
+                <a href="orders.html" class="menu-item">
+                    <i class="menu-icon fas fa-shopping-cart"></i>
+                    <span class="menu-text">Orders</span>
+                    <span class="menu-badge">12</span>
+                </a>
+                <a href="customers.html" class="menu-item">
+                    <i class="menu-icon fas fa-users"></i>
+                    <span class="menu-text">Customers</span>
+                </a>
+                <a href="payments.html" class="menu-item">
+                    <i class="menu-icon fas fa-credit-card"></i>
+                    <span class="menu-text">Payments</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Marketing</div>
+                <a href="coupons.html" class="menu-item">
+                    <i class="menu-icon fas fa-ticket-alt"></i>
+                    <span class="menu-text">Coupons</span>
+                </a>
+                <a href="reviews.html" class="menu-item">
+                    <i class="menu-icon fas fa-star"></i>
+                    <span class="menu-text">Reviews</span>
+                    <span class="menu-badge">23</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Settings</div>
+                <a href="settings.html" class="menu-item">
+                    <i class="menu-icon fas fa-cog"></i>
+                    <span class="menu-text">Settings</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <i class="menu-icon fas fa-user-shield"></i>
+                    <span class="menu-text">Admin Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="menu-icon fas fa-chart-bar"></i>
+                    <span class="menu-text">Reports</span>
+                </a>
+            </div>
+        </aside>
+
+        
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggleSidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">Customer Management</h1>
+                </div>
+                <div class="header-right">
+                    <!-- Same as dashboard -->
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h2 class="page-title">All Customers</h2>
+                    <div>
+                        <button class="btn btn-info">
+                            <i class="fas fa-file-export"></i> Export List
+                        </button>
+                        <button class="btn" onclick="openCustomerModal()">
+                            <i class="fas fa-user-plus"></i> Add Customer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customer Segments -->
+                <div class="segments-bar">
+                    <button class="segment-btn active" onclick="filterSegment('all')">
+                        All Customers (3,452)
+                    </button>
+                    <button class="segment-btn" onclick="filterSegment('active')">
+                        Active (2,987)
+                    </button>
+                    <button class="segment-btn" onclick="filterSegment('premium')">
+                        Premium (456)
+                    </button>
+                    <button class="segment-btn" onclick="filterSegment('vip')">
+                        VIP (89)
+                    </button>
+                    <button class="segment-btn" onclick="filterSegment('new')">
+                        New This Month (234)
+                    </button>
+                    <button class="segment-btn" onclick="filterSegment('inactive')">
+                        Inactive (165)
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>Search:</label>
+                        <input type="text" placeholder="Name, email, or phone..." style="width: 250px;">
+                    </div>
+                    <div class="filter-group">
+                        <label>Sort By:</label>
+                        <select>
+                            <option>Newest First</option>
+                            <option>Oldest First</option>
+                            <option>Most Orders</option>
+                            <option>Highest Spent</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Registration Date:</label>
+                        <select>
+                            <option>Any Time</option>
+                            <option>Last 7 Days</option>
+                            <option>Last 30 Days</option>
+                            <option>Last Year</option>
+                        </select>
+                    </div>
+                    <button class="btn">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                </div>
+
+                <!-- Customers Grid -->
+                <div class="customers-grid" id="customersGrid">
+                    <!-- Customer cards will be loaded here -->
+                </div>
+
+                <!-- Stats Summary -->
+                <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.05);">
+                    <h3 style="margin-bottom: 20px; color: var(--primary);">Customer Insights</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <div>
+                            <div style="color: #777; margin-bottom: 5px;">Average Order Value</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--accent);">$89.50</div>
+                        </div>
+                        <div>
+                            <div style="color: #777; margin-bottom: 5px;">Customer Lifetime Value</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">$245.80</div>
+                        </div>
+                        <div>
+                            <div style="color: #777; margin-bottom: 5px;">Repeat Purchase Rate</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--info);">42%</div>
+                        </div>
+                        <div>
+                            <div style="color: #777; margin-bottom: 5px;">Average Orders per Customer</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning);">3.2</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Customer Modal -->
+    <div class="modal" id="customerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.5rem;">Add New Customer</h2>
+                <button onclick="closeCustomerModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="customerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>First Name *</label>
+                            <input type="text" placeholder="John" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name *</label>
+                            <input type="text" placeholder="Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" placeholder="john.doe@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" placeholder="+1 (555) 123-4567">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea placeholder="Street address, city, state, ZIP code..." rows="3"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Customer Type</label>
+                            <select>
+                                <option>Regular</option>
+                                <option>Premium</option>
+                                <option>VIP</option>
+                                <option>Wholesale</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="blocked">Blocked</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea placeholder="Additional notes about this customer..." rows="2"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox"> Send welcome email
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" style="background: #ddd; color: #666;" onclick="closeCustomerModal()">
+                    Cancel
+                </button>
+                <button class="btn btn-success" onclick="saveCustomer()">
+                    Save Customer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample customers data
+        const customers = [
+            {
+                id: 1,
+                name: "John Smith",
+                email: "john.smith@example.com",
+                phone: "+1 (555) 123-4567",
+                type: "vip",
+                status: "active",
+                orders: 12,
+                spent: 1450.50,
+                joined: "Jan 15, 2023",
+                initials: "JS"
+            },
+            {
+                id: 2,
+                name: "Emma Johnson",
+                email: "emma.j@example.com",
+                phone: "+1 (555) 987-6543",
+                type: "premium",
+                status: "active",
+                orders: 8,
+                spent: 890.25,
+                joined: "Mar 22, 2023",
+                initials: "EJ"
+            },
+            {
+                id: 3,
+                name: "Michael Brown",
+                email: "michael.b@example.com",
+                phone: "+1 (555) 456-7890",
+                type: "regular",
+                status: "active",
+                orders: 5,
+                spent: 425.75,
+                joined: "May 10, 2023",
+                initials: "MB"
+            },
+            {
+                id: 4,
+                name: "Sarah Wilson",
+                email: "sarah.w@example.com",
+                phone: "+1 (555) 321-0987",
+                type: "regular",
+                status: "inactive",
+                orders: 2,
+                spent: 159.99,
+                joined: "Aug 5, 2023",
+                initials: "SW"
+            },
+            {
+                id: 5,
+                name: "David Lee",
+                email: "david.lee@example.com",
+                phone: "+1 (555) 654-3210",
+                type: "premium",
+                status: "active",
+                orders: 15,
+                spent: 2245.80,
+                joined: "Feb 18, 2023",
+                initials: "DL"
+            },
+            {
+                id: 6,
+                name: "Lisa Anderson",
+                email: "lisa.a@example.com",
+                phone: "+1 (555) 789-0123",
+                type: "vip",
+                status: "active",
+                orders: 22,
+                spent: 3890.45,
+                joined: "Dec 5, 2022",
+                initials: "LA"
+            }
+        ];
+
+        // Render customers grid
+        function renderCustomers() {
+            const grid = document.getElementById('customersGrid');
+            let html = '';
+            
+            customers.forEach(customer => {
+                const typeClass = customer.type === 'vip' ? 'vip' : customer.type === 'premium' ? 'premium' : '';
+                const statusClass = `status-${customer.status}`;
+                const statusText = customer.status.charAt(0).toUpperCase() + customer.status.slice(1);
+                
+                html += `
+                    <div class="customer-card ${typeClass}">
+                        <div class="customer-header">
+                            <div class="customer-avatar">
+                                ${customer.initials}
+                            </div>
+                            <div class="customer-info">
+                                <div class="customer-name">${customer.name}</div>
+                                <div class="customer-email">
+                                    <i class="fas fa-envelope"></i> ${customer.email}
+                                </div>
+                                <span class="customer-status ${statusClass}">${statusText}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="customer-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">${customer.orders}</div>
+                                <div class="stat-label">Total Orders</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">$${customer.spent.toFixed(2)}</div>
+                                <div class="stat-label">Total Spent</div>
+                            </div>
+                        </div>
+                        
+                        <div class="customer-info" style="margin-bottom: 20px; font-size: 0.9rem;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <div>
+                                    <i class="fas fa-phone" style="margin-right: 5px;"></i> ${customer.phone}
+                                </div>
+                                <div>
+                                    <i class="fas fa-calendar" style="margin-right: 5px;"></i> Joined: ${customer.joined}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="customer-actions">
+                            <button class="action-btn view" onclick="viewCustomer(${customer.id})">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="action-btn edit" onclick="editCustomer(${customer.id})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="action-btn delete" onclick="deleteCustomer(${customer.id})">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            grid.innerHTML = html;
+        }
+
+        // Segment filter
+        function filterSegment(segment) {
+            const buttons = document.querySelectorAll('.segment-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            alert(`Filtering by segment: ${segment}`);
+            // In real app, filter customers and re-render
+        }
+
+        // Modal functions
+        function openCustomerModal(customerId = null) {
+            const modal = document.getElementById('customerModal');
+            
+            if (customerId) {
+                document.querySelector('.modal-header h2').textContent = 'Edit Customer';
+                // Populate form with customer data
+            } else {
+                document.querySelector('.modal-header h2').textContent = 'Add New Customer';
+                document.getElementById('customerForm').reset();
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeCustomerModal() {
+            document.getElementById('customerModal').style.display = 'none';
+        }
+
+        function saveCustomer() {
+            alert('Customer saved successfully!');
+            closeCustomerModal();
+        }
+
+        function viewCustomer(id) {
+            alert(`Viewing customer details #${id}`);
+        }
+
+        function editCustomer(id) {
+            openCustomerModal(id);
+        }
+
+        function deleteCustomer(id) {
+            if (confirm('Are you sure you want to delete this customer? All their order history will be preserved.')) {
+                alert('Customer deleted successfully!');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCustomers();
+            
+            // Toggle sidebar
+            document.getElementById('toggleSidebar').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            
+            // Close modal when clicking outside
+            document.getElementById('customerModal').addEventListener('click', (e) => {
+                if (e.target.id === 'customerModal') {
+                    closeCustomerModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

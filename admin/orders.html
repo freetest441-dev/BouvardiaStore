@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - Bouvardia Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #9b59b6;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --sidebar: 250px;
+            --header: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar { width: var(--sidebar); background: var(--primary); color: white; position: fixed; height: 100vh; }
+        .main-content { flex: 1; margin-left: var(--sidebar); }
+        .admin-header { height: var(--header); background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .content-wrapper { padding: 30px; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-warning { background: var(--warning); }
+        .btn-info { background: var(--info); }
+        .btn-danger { background: var(--danger); }
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar);
+            background: var(--primary);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--accent);
+        }
+
+        .menu-icon {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .menu-text {
+            flex: 1;
+        }
+
+        .menu-badge {
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        /* Filters */
+        .filters-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Orders Table */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+            border-bottom: 2px solid #eee;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .order-id {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .customer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .customer-name {
+            font-weight: 500;
+        }
+
+        .customer-email {
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .status-pending { background: rgba(243, 156, 18, 0.1); color: var(--warning); }
+        .status-processing { background: rgba(52, 152, 219, 0.1); color: var(--info); }
+        .status-shipped { background: rgba(155, 89, 182, 0.1); color: var(--accent); }
+        .status-delivered { background: rgba(39, 174, 96, 0.1); color: var(--success); }
+        .status-cancelled { background: rgba(231, 76, 60, 0.1); color: var(--danger); }
+
+        .payment-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(155, 89, 182, 0.1);
+            color: var(--accent);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .action-btn.view {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .action-btn.edit {
+            background: rgba(155, 89, 182, 0.1);
+            color: var(--accent);
+        }
+
+        .action-btn.print {
+            background: rgba(127, 140, 141, 0.1);
+            color: #7f8c8d;
+        }
+
+        /* Quick Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .stat-info h4 {
+            color: #777;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .info-group {
+            margin-bottom: 15px;
+        }
+
+        .info-label {
+            color: #777;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-weight: 500;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .items-table th {
+            background: #f8f9fa;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
+        .items-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-actions {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="BouvardiaStore.html" class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <div class="logo-text">Bouvardia<span>Admin</span></div>
+                </a>
+                <button class="close-sidebar" id="closeSidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="menu-heading">Main</div>
+                <a href="dashboard.html" class="menu-item active">
+                    <i class="menu-icon fas fa-tachometer-alt"></i>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Store Management</div>
+                <a href="products.html" class="menu-item">
+                    <i class="menu-icon fas fa-shopping-bag"></i>
+                    <span class="menu-text">Products</span>
+                    <span class="menu-badge">45</span>
+                </a>
+                <a href="categories.html" class="menu-item">
+                    <i class="menu-icon fas fa-tags"></i>
+                    <span class="menu-text">Categories</span>
+                </a>
+                <a href="inventory.html" class="menu-item">
+                    <i class="menu-icon fas fa-boxes"></i>
+                    <span class="menu-text">Inventory</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Sales</div>
+                <a href="orders.html" class="menu-item">
+                    <i class="menu-icon fas fa-shopping-cart"></i>
+                    <span class="menu-text">Orders</span>
+                    <span class="menu-badge">12</span>
+                </a>
+                <a href="customers.html" class="menu-item">
+                    <i class="menu-icon fas fa-users"></i>
+                    <span class="menu-text">Customers</span>
+                </a>
+                <a href="payments.html" class="menu-item">
+                    <i class="menu-icon fas fa-credit-card"></i>
+                    <span class="menu-text">Payments</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Marketing</div>
+                <a href="coupons.html" class="menu-item">
+                    <i class="menu-icon fas fa-ticket-alt"></i>
+                    <span class="menu-text">Coupons</span>
+                </a>
+                <a href="reviews.html" class="menu-item">
+                    <i class="menu-icon fas fa-star"></i>
+                    <span class="menu-text">Reviews</span>
+                    <span class="menu-badge">23</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Settings</div>
+                <a href="settings.html" class="menu-item">
+                    <i class="menu-icon fas fa-cog"></i>
+                    <span class="menu-text">Settings</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <i class="menu-icon fas fa-user-shield"></i>
+                    <span class="menu-text">Admin Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="menu-icon fas fa-chart-bar"></i>
+                    <span class="menu-text">Reports</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggleSidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">Order Management</h1>
+                </div>
+                <div class="header-right">
+                    <!-- Same as dashboard -->
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h2 class="page-title">All Orders</h2>
+                    <div>
+                        <button class="btn btn-info">
+                            <i class="fas fa-file-export"></i> Export Orders
+                        </button>
+                        <button class="btn btn-success" onclick="printTodayOrders()">
+                            <i class="fas fa-print"></i> Print Today's Orders
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--warning);">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Pending Orders</h4>
+                            <div class="stat-value">8</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--info);">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Processing</h4>
+                            <div class="stat-value">15</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--accent);">
+                            <i class="fas fa-shipping-fast"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Shipped Today</h4>
+                            <div class="stat-value">12</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--success);">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Completed Today</h4>
+                            <div class="stat-value">23</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>Date Range</label>
+                        <select>
+                            <option>Today</option>
+                            <option>Yesterday</option>
+                            <option>Last 7 Days</option>
+                            <option>This Month</option>
+                            <option>Custom</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Order Status</label>
+                        <select>
+                            <option>All Status</option>
+                            <option>Pending</option>
+                            <option>Processing</option>
+                            <option>Shipped</option>
+                            <option>Delivered</option>
+                            <option>Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Payment Status</label>
+                        <select>
+                            <option>All Payments</option>
+                            <option>Paid</option>
+                            <option>Pending</option>
+                            <option>Failed</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Search Order/Customer</label>
+                        <input type="text" placeholder="Order ID or customer name">
+                    </div>
+                    <div class="filter-group" style="grid-column: 1 / -1;">
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn">
+                                <i class="fas fa-filter"></i> Apply Filters
+                            </button>
+                            <button class="btn" style="background: #ddd; color: #666;">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders Table -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable">
+                            <!-- Orders will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="color: #777;">Showing 1-10 of 1,248 orders</div>
+                    <div style="display: flex; gap: 5px;">
+                        <button class="btn" style="padding: 8px 12px;"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn" style="background: var(--accent); padding: 8px 12px;">1</button>
+                        <button class="btn" style="padding: 8px 12px;">2</button>
+                        <button class="btn" style="padding: 8px 12px;">3</button>
+                        <button class="btn" style="padding: 8px 12px;"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 style="font-size: 1.5rem;">Order #ORD-7842</h2>
+                    <div style="display: flex; gap: 10px; margin-top: 5px;">
+                        <span class="status-badge status-processing">Processing</span>
+                        <span class="payment-badge">Paid</span>
+                    </div>
+                </div>
+                <button onclick="closeOrderModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="order-details">
+                    <!-- Order Info -->
+                    <div>
+                        <h3 class="section-title">Order Information</h3>
+                        <div class="info-group">
+                            <div class="info-label">Order Date</div>
+                            <div class="info-value">December 12, 2023 14:30</div>
+                        </div>
+                        <div class="info-group">
+                            <div class="info-label">Customer</div>
+                            <div class="info-value">John Smith</div>
+                        </div>
+                        <div class="info-group">
+                            <div class="info-label">Email</div>
+                            <div class="info-value">john.smith@example.com</div>
+                        </div>
+                        <div class="info-group">
+                            <div class="info-label">Phone</div>
+                            <div class="info-value">+1 (555) 123-4567</div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Info -->
+                    <div>
+                        <h3 class="section-title">Shipping Information</h3>
+                        <div class="info-group">
+                            <div class="info-label">Shipping Address</div>
+                            <div class="info-value">
+                                123 Main Street<br>
+                                Apt 4B<br>
+                                New York, NY 10001<br>
+                                United States
+                            </div>
+                        </div>
+                        <div class="info-group">
+                            <div class="info-label">Shipping Method</div>
+                            <div class="info-value">Express Delivery (1-2 days)</div>
+                        </div>
+                        <div class="info-group">
+                            <div class="info-label">Tracking Number</div>
+                            <div class="info-value">
+                                <a href="#" style="color: var(--accent); text-decoration: none;">
+                                    #TRK-789456123
+                                    <i class="fas fa-external-link-alt" style="font-size: 0.8rem; margin-left: 5px;"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Info -->
+                    <div>
+                        <h3 class="section-title">Payment Information</h3>
+                        <div class="info-group">
+                            <div class="info-label">Payment Method</div>
+                            <div class="info-value">Credit Card (Visa)</div>
+                        </div>
+                        <div class="info-group">
+                            <div class="info-label">Transaction ID</div>
+                            <div class="info-value">TXN-987654321</div>
+                        </div>
+                        <div class="info-group">
+                            <div class="info-label">Payment Status</div>
+                            <div class="info-value" style="color: var(--success); font-weight: 600;">Paid</div>
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div style="grid-column: 1 / -1;">
+                        <h3 class="section-title">Order Items</h3>
+                        <table class="items-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Royal Purple Bouvardia</td>
+                                    <td>1</td>
+                                    <td>$79.99</td>
+                                    <td>$79.99</td>
+                                </tr>
+                                <tr>
+                                    <td>Chocolate Box (Add-on)</td>
+                                    <td>1</td>
+                                    <td>$15.99</td>
+                                    <td>$15.99</td>
+                                </tr>
+                                <tr>
+                                    <td>Express Shipping</td>
+                                    <td>1</td>
+                                    <td>$12.99</td>
+                                    <td>$12.99</td>
+                                </tr>
+                                <tr style="font-weight: 600;">
+                                    <td colspan="3" style="text-align: right;">Total:</td>
+                                    <td>$108.97</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="status-actions">
+                    <button class="btn btn-warning" onclick="updateOrderStatus('processing')">
+                        <i class="fas fa-cog"></i> Mark as Processing
+                    </button>
+                    <button class="btn btn-info" onclick="updateOrderStatus('shipped')">
+                        <i class="fas fa-truck"></i> Mark as Shipped
+                    </button>
+                    <button class="btn btn-success" onclick="updateOrderStatus('delivered')">
+                        <i class="fas fa-check"></i> Mark as Delivered
+                    </button>
+                </div>
+                <div>
+                    <button class="btn" onclick="printOrder()">
+                        <i class="fas fa-print"></i> Print Invoice
+                    </button>
+                    <button class="btn btn-danger" onclick="cancelOrder()">
+                        <i class="fas fa-times"></i> Cancel Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample orders data
+        const orders = [
+            {
+                id: "ORD-7842",
+                customer: "John Smith",
+                email: "john@example.com",
+                date: "Dec 12, 2023",
+                amount: 108.97,
+                status: "processing",
+                payment: "Paid",
+                items: 2
+            },
+            {
+                id: "ORD-7841",
+                customer: "Emma Johnson",
+                email: "emma@example.com",
+                date: "Dec 11, 2023",
+                amount: 89.99,
+                status: "pending",
+                payment: "Pending",
+                items: 1
+            },
+            {
+                id: "ORD-7840",
+                customer: "Michael Brown",
+                email: "michael@example.com",
+                date: "Dec 10, 2023",
+                amount: 229.50,
+                status: "delivered",
+                payment: "Paid",
+                items: 3
+            },
+            {
+                id: "ORD-7839",
+                customer: "Sarah Wilson",
+                email: "sarah@example.com",
+                date: "Dec 9, 2023",
+                amount: 79.99,
+                status: "cancelled",
+                payment: "Refunded",
+                items: 1
+            },
+            {
+                id: "ORD-7838",
+                customer: "David Lee",
+                email: "david@example.com",
+                date: "Dec 8, 2023",
+                amount: 199.99,
+                status: "shipped",
+                payment: "Paid",
+                items: 2
+            },
+            {
+                id: "ORD-7837",
+                customer: "Lisa Anderson",
+                email: "lisa@example.com",
+                date: "Dec 7, 2023",
+                amount: 149.99,
+                status: "delivered",
+                payment: "Paid",
+                items: 1
+            },
+            {
+                id: "ORD-7836",
+                customer: "Robert Taylor",
+                email: "robert@example.com",
+                date: "Dec 6, 2023",
+                amount: 299.99,
+                status: "processing",
+                payment: "Paid",
+                items: 4
+            },
+            {
+                id: "ORD-7835",
+                customer: "Jennifer Martinez",
+                email: "jennifer@example.com",
+                date: "Dec 5, 2023",
+                amount: 69.99,
+                status: "pending",
+                payment: "Failed",
+                items: 1
+            }
+        ];
+
+        // Render orders table
+        function renderOrders() {
+            const table = document.getElementById('ordersTable');
+            let html = '';
+            
+            orders.forEach(order => {
+                let statusClass = `status-${order.status}`;
+                let statusText = order.status.charAt(0).toUpperCase() + order.status.slice(1);
+                
+                html += `
+                    <tr>
+                        <td class="order-id">${order.id}</td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="customer-name">${order.customer}</div>
+                                <div class="customer-email">${order.email}</div>
+                            </div>
+                        </td>
+                        <td>${order.date}</td>
+                        <td>$${order.amount}</td>
+                        <td>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </td>
+                        <td>
+                            <span class="payment-badge">${order.payment}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn view" onclick="viewOrder('${order.id}')" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn edit" onclick="editOrder('${order.id}')" title="Edit Order">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn print" onclick="printInvoice('${order.id}')" title="Print Invoice">
+                                    <i class="fas fa-print"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            table.innerHTML = html;
+        }
+
+        // Modal functions
+        function viewOrder(orderId) {
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        function editOrder(orderId) {
+            alert(`Editing order: ${orderId}`);
+        }
+
+        function printInvoice(orderId) {
+            alert(`Printing invoice for: ${orderId}`);
+        }
+
+        function printTodayOrders() {
+            alert('Printing today\'s orders...');
+        }
+
+        // Order actions
+        function updateOrderStatus(status) {
+            if (confirm(`Change order status to ${status}?`)) {
+                alert(`Order status updated to ${status}`);
+            }
+        }
+
+        function cancelOrder() {
+            if (confirm('Are you sure you want to cancel this order?')) {
+                alert('Order cancelled successfully');
+                closeOrderModal();
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderOrders();
+            
+            // Toggle sidebar
+            document.getElementById('toggleSidebar').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            
+            // Close modal when clicking outside
+            document.getElementById('orderModal').addEventListener('click', (e) => {
+                if (e.target.id === 'orderModal') {
+                    closeOrderModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

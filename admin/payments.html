@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payments - Bouvardia Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+   <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #9b59b6;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --sidebar: 250px;
+            --header: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar { width: var(--sidebar); background: var(--primary); color: white; position: fixed; height: 100vh; }
+        .main-content { flex: 1; margin-left: var(--sidebar); }
+        .admin-header { height: var(--header); background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .content-wrapper { padding: 30px; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-warning { background: var(--warning); }
+        .btn-danger { background: var(--danger); }
+        .btn-info { background: var(--info); }
+
+        /* Payment Methods */
+        .payment-methods {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .method-card {
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .method-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .method-card.active {
+            border-color: var(--success);
+            background: rgba(39, 174, 96, 0.02);
+        }
+
+        .method-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .method-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .method-icon.credit { background: linear-gradient(135deg, #3498db, #2980b9); }
+        .method-icon.paypal { background: linear-gradient(135deg, #003087, #009cde); }
+        .method-icon.stripe { background: linear-gradient(135deg, #6772e5, #5469d4); }
+        .method-icon.cod { background: linear-gradient(135deg, #27ae60, #229954); }
+
+        .method-info h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .method-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-dot.active { background: var(--success); }
+        .status-dot.inactive { background: var(--danger); }
+
+        .method-settings {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .setting-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+
+        .setting-btn.configure {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .setting-btn.toggle {
+            background: rgba(155, 89, 182, 0.1);
+            color: var(--accent);
+        }
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar);
+            background: var(--primary);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--accent);
+        }
+
+        .menu-icon {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .menu-text {
+            flex: 1;
+        }
+
+        .menu-badge {
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        /* Transactions Table */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+            border-bottom: 2px solid #eee;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .transaction-id {
+            font-weight: 600;
+            color: var(--primary);
+            font-family: monospace;
+        }
+
+        .order-id {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .payment-method {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .method-badge {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #f0f0f0;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .status-success { background: rgba(39, 174, 96, 0.1); color: var(--success); }
+        .status-pending { background: rgba(243, 156, 18, 0.1); color: var(--warning); }
+        .status-failed { background: rgba(231, 76, 60, 0.1); color: var(--danger); }
+        .status-refunded { background: rgba(155, 89, 182, 0.1); color: var(--accent); }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .action-btn.view {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .action-btn.refund {
+            background: rgba(155, 89, 182, 0.1);
+            color: var(--accent);
+        }
+
+        /* Payment Summary */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            text-align: center;
+            border-top: 4px solid var(--accent);
+        }
+
+        .summary-card.success { border-color: var(--success); }
+        .summary-card.warning { border-color: var(--warning); }
+        .summary-card.info { border-color: var(--info); }
+
+        .summary-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .summary-icon.success { background: var(--success); }
+        .summary-icon.warning { background: var(--warning); }
+        .summary-icon.info { background: var(--info); }
+
+        .summary-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        /* Filters */
+        .filters-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Test Mode Banner */
+        .test-banner {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .test-banner-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="BouvardiaStore.html" class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <div class="logo-text">Bouvardia<span>Admin</span></div>
+                </a>
+                <button class="close-sidebar" id="closeSidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="menu-heading">Main</div>
+                <a href="dashboard.html" class="menu-item active">
+                    <i class="menu-icon fas fa-tachometer-alt"></i>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Store Management</div>
+                <a href="products.html" class="menu-item">
+                    <i class="menu-icon fas fa-shopping-bag"></i>
+                    <span class="menu-text">Products</span>
+                    <span class="menu-badge">45</span>
+                </a>
+                <a href="categories.html" class="menu-item">
+                    <i class="menu-icon fas fa-tags"></i>
+                    <span class="menu-text">Categories</span>
+                </a>
+                <a href="inventory.html" class="menu-item">
+                    <i class="menu-icon fas fa-boxes"></i>
+                    <span class="menu-text">Inventory</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Sales</div>
+                <a href="orders.html" class="menu-item">
+                    <i class="menu-icon fas fa-shopping-cart"></i>
+                    <span class="menu-text">Orders</span>
+                    <span class="menu-badge">12</span>
+                </a>
+                <a href="customers.html" class="menu-item">
+                    <i class="menu-icon fas fa-users"></i>
+                    <span class="menu-text">Customers</span>
+                </a>
+                <a href="payments.html" class="menu-item">
+                    <i class="menu-icon fas fa-credit-card"></i>
+                    <span class="menu-text">Payments</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Marketing</div>
+                <a href="coupons.html" class="menu-item">
+                    <i class="menu-icon fas fa-ticket-alt"></i>
+                    <span class="menu-text">Coupons</span>
+                </a>
+                <a href="reviews.html" class="menu-item">
+                    <i class="menu-icon fas fa-star"></i>
+                    <span class="menu-text">Reviews</span>
+                    <span class="menu-badge">23</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Settings</div>
+                <a href="settings.html" class="menu-item">
+                    <i class="menu-icon fas fa-cog"></i>
+                    <span class="menu-text">Settings</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <i class="menu-icon fas fa-user-shield"></i>
+                    <span class="menu-text">Admin Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="menu-icon fas fa-chart-bar"></i>
+                    <span class="menu-text">Reports</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggleSidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">Payment Management</h1>
+                </div>
+                <div class="header-right">
+                    <!-- Same as dashboard -->
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h2 class="page-title">Payment Gateway & Transactions</h2>
+                    <div>
+                        <button class="btn btn-info">
+                            <i class="fas fa-file-export"></i> Export Transactions
+                        </button>
+                        <button class="btn btn-warning" onclick="openRefundModal()">
+                            <i class="fas fa-undo"></i> Process Refund
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Test Mode Banner -->
+                <div class="test-banner">
+                    <div class="test-banner-content">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h4 style="margin-bottom: 5px;">Test Mode Active</h4>
+                            <p style="opacity: 0.9; font-size: 0.9rem;">All payment transactions are in test mode. No real money is being processed.</p>
+                        </div>
+                    </div>
+                    <button class="btn" style="background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);">
+                        <i class="fas fa-toggle-on"></i> Switch to Live Mode
+                    </button>
+                </div>
+
+                <!-- Payment Summary -->
+                <div class="summary-cards">
+                    <div class="summary-card success">
+                        <div class="summary-icon success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="summary-value">$24,580</div>
+                        <div class="summary-label">Total Processed</div>
+                    </div>
+                    <div class="summary-card info">
+                        <div class="summary-icon info">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="summary-value">$1,250</div>
+                        <div class="summary-label">Pending Payments</div>
+                    </div>
+                    <div class="summary-card warning">
+                        <div class="summary-icon warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="summary-value">$450</div>
+                        <div class="summary-label">Failed Payments</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon" style="background: var(--accent);">
+                            <i class="fas fa-undo"></i>
+                        </div>
+                        <div class="summary-value">$780</div>
+                        <div class="summary-label">Total Refunded</div>
+                    </div>
+                </div>
+
+                <!-- Payment Methods -->
+                <div class="payment-methods">
+                    <h3 style="margin-bottom: 20px; color: var(--primary);">Payment Methods</h3>
+                    <div class="methods-grid">
+                        <!-- Credit Card -->
+                        <div class="method-card active">
+                            <div class="method-header">
+                                <div class="method-icon credit">
+                                    <i class="fas fa-credit-card"></i>
+                                </div>
+                                <div class="method-info">
+                                    <h4>Credit/Debit Cards</h4>
+                                    <div class="method-status">
+                                        <span class="status-dot active"></span>
+                                        <span>Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="method-settings">
+                                <button class="setting-btn configure" onclick="configurePaymentMethod('credit')">
+                                    <i class="fas fa-cog"></i> Configure
+                                </button>
+                                <button class="setting-btn toggle" onclick="togglePaymentMethod('credit')">
+                                    <i class="fas fa-toggle-on"></i> Disable
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- PayPal -->
+                        <div class="method-card active">
+                            <div class="method-header">
+                                <div class="method-icon paypal">
+                                    <i class="fab fa-paypal"></i>
+                                </div>
+                                <div class="method-info">
+                                    <h4>PayPal</h4>
+                                    <div class="method-status">
+                                        <span class="status-dot active"></span>
+                                        <span>Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="method-settings">
+                                <button class="setting-btn configure" onclick="configurePaymentMethod('paypal')">
+                                    <i class="fas fa-cog"></i> Configure
+                                </button>
+                                <button class="setting-btn toggle" onclick="togglePaymentMethod('paypal')">
+                                    <i class="fas fa-toggle-on"></i> Disable
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Stripe -->
+                        <div class="method-card">
+                            <div class="method-header">
+                                <div class="method-icon stripe">
+                                    <i class="fab fa-stripe-s"></i>
+                                </div>
+                                <div class="method-info">
+                                    <h4>Stripe</h4>
+                                    <div class="method-status">
+                                        <span class="status-dot inactive"></span>
+                                        <span>Inactive</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="method-settings">
+                                <button class="setting-btn configure" onclick="configurePaymentMethod('stripe')">
+                                    <i class="fas fa-cog"></i> Configure
+                                </button>
+                                <button class="setting-btn toggle" onclick="togglePaymentMethod('stripe')">
+                                    <i class="fas fa-toggle-off"></i> Enable
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Cash on Delivery -->
+                        <div class="method-card active">
+                            <div class="method-header">
+                                <div class="method-icon cod">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div class="method-info">
+                                    <h4>Cash on Delivery</h4>
+                                    <div class="method-status">
+                                        <span class="status-dot active"></span>
+                                        <span>Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="method-settings">
+                                <button class="setting-btn configure" onclick="configurePaymentMethod('cod')">
+                                    <i class="fas fa-cog"></i> Configure
+                                </button>
+                                <button class="setting-btn toggle" onclick="togglePaymentMethod('cod')">
+                                    <i class="fas fa-toggle-on"></i> Disable
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>Date Range:</label>
+                        <select>
+                            <option>Today</option>
+                            <option>Yesterday</option>
+                            <option>Last 7 Days</option>
+                            <option>This Month</option>
+                            <option>Custom Range</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select>
+                            <option>All Status</option>
+                            <option>Success</option>
+                            <option>Pending</option>
+                            <option>Failed</option>
+                            <option>Refunded</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Method:</label>
+                        <select>
+                            <option>All Methods</option>
+                            <option>Credit Card</option>
+                            <option>PayPal</option>
+                            <option>Stripe</option>
+                            <option>Cash on Delivery</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Search:</label>
+                        <input type="text" placeholder="Transaction ID or Order ID...">
+                    </div>
+                    <button class="btn">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                </div>
+
+                <!-- Transactions Table -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Method</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTable">
+                            <!-- Transactions will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="color: #777;">Showing 1-10 of 1,248 transactions</div>
+                    <div style="display: flex; gap: 5px;">
+                        <button class="btn" style="padding: 8px 12px;"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn" style="background: var(--accent); padding: 8px 12px;">1</button>
+                        <button class="btn" style="padding: 8px 12px;">2</button>
+                        <button class="btn" style="padding: 8px 12px;">3</button>
+                        <button class="btn" style="padding: 8px 12px;"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configure Payment Method Modal -->
+    <div class="modal" id="configureModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.5rem;">Configure Credit Card</h2>
+                <button onclick="closeConfigureModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="configureForm">
+                    <div class="form-group">
+                        <label>Gateway Name</label>
+                        <input type="text" value="Credit Card" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>API Key</label>
+                        <input type="password" placeholder="Enter your API key">
+                        <small style="color: #777; font-size: 0.9rem;">Get this from your payment provider</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Secret Key</label>
+                        <input type="password" placeholder="Enter your secret key">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Processing Fee (%)</label>
+                        <input type="number" step="0.01" value="2.9">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Fixed Fee ($)</label>
+                        <input type="number" step="0.01" value="0.30">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Accepted Card Types</label>
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 10px;">
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" checked> Visa
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" checked> MasterCard
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" checked> American Express
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox"> Discover
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Test Mode</label>
+                        <select>
+                            <option value="1">Enabled</option>
+                            <option value="0">Disabled</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" style="background: #ddd; color: #666;" onclick="closeConfigureModal()">
+                    Cancel
+                </button>
+                <button class="btn btn-success" onclick="saveConfiguration()">
+                    Save Configuration
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Refund Modal -->
+    <div class="modal" id="refundModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.5rem;">Process Refund</h2>
+                <button onclick="closeRefundModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Transaction ID</label>
+                    <select>
+                        <option>Select Transaction</option>
+                        <option>TXN-789456123 (Order #ORD-7842 - $108.97)</option>
+                        <option>TXN-789456124 (Order #ORD-7841 - $89.99)</option>
+                        <option>TXN-789456125 (Order #ORD-7840 - $229.50)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Refund Amount ($)</label>
+                    <input type="number" step="0.01" placeholder="Enter refund amount" value="108.97">
+                </div>
+                
+                <div class="form-group">
+                    <label>Refund Reason</label>
+                    <select>
+                        <option>Customer Request</option>
+                        <option>Product Not Received</option>
+                        <option>Product Damaged</option>
+                        <option>Wrong Product</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea placeholder="Additional notes for this refund..." rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" checked> Send email notification to customer
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" style="background: #ddd; color: #666;" onclick="closeRefundModal()">
+                    Cancel
+                </button>
+                <button class="btn btn-warning" onclick="processRefund()">
+                    <i class="fas fa-undo"></i> Process Refund
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample transactions data
+        const transactions = [
+            {
+                id: "TXN-789456123",
+                orderId: "ORD-7842",
+                customer: "John Smith",
+                method: "Credit Card",
+                amount: 108.97,
+                date: "Dec 12, 2023 14:30",
+                status: "success"
+            },
+            {
+                id: "TXN-789456124",
+                orderId: "ORD-7841",
+                customer: "Emma Johnson",
+                method: "PayPal",
+                amount: 89.99,
+                date: "Dec 11, 2023 11:15",
+                status: "pending"
+            },
+            {
+                id: "TXN-789456125",
+                orderId: "ORD-7840",
+                customer: "Michael Brown",
+                method: "Credit Card",
+                amount: 229.50,
+                date: "Dec 10, 2023 09:45",
+                status: "success"
+            },
+            {
+                id: "TXN-789456126",
+                orderId: "ORD-7839",
+                customer: "Sarah Wilson",
+                method: "Cash on Delivery",
+                amount: 79.99,
+                date: "Dec 9, 2023 16:20",
+                status: "refunded"
+            },
+            {
+                id: "TXN-789456127",
+                orderId: "ORD-7838",
+                customer: "David Lee",
+                method: "Credit Card",
+                amount: 199.99,
+                date: "Dec 8, 2023 13:10",
+                status: "success"
+            },
+            {
+                id: "TXN-789456128",
+                orderId: "ORD-7837",
+                customer: "Lisa Anderson",
+                method: "PayPal",
+                amount: 149.99,
+                date: "Dec 7, 2023 10:30",
+                status: "failed"
+            },
+            {
+                id: "TXN-789456129",
+                orderId: "ORD-7836",
+                customer: "Robert Taylor",
+                method: "Credit Card",
+                amount: 299.99,
+                date: "Dec 6, 2023 15:45",
+                status: "success"
+            },
+            {
+                id: "TXN-789456130",
+                orderId: "ORD-7835",
+                customer: "Jennifer Martinez",
+                method: "Credit Card",
+                amount: 69.99,
+                date: "Dec 5, 2023 12:05",
+                status: "refunded"
+            }
+        ];
+
+        // Render transactions table
+        function renderTransactions() {
+            const table = document.getElementById('transactionsTable');
+            let html = '';
+            
+            transactions.forEach(transaction => {
+                let statusClass = `status-${transaction.status}`;
+                let statusText = transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1);
+                
+                html += `
+                    <tr>
+                        <td class="transaction-id">${transaction.id}</td>
+                        <td class="order-id">${transaction.orderId}</td>
+                        <td>${transaction.customer}</td>
+                        <td>
+                            <div class="payment-method">
+                                <span class="method-badge">${transaction.method}</span>
+                            </div>
+                        </td>
+                        <td><strong>$${transaction.amount}</strong></td>
+                        <td>${transaction.date}</td>
+                        <td>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn view" onclick="viewTransaction('${transaction.id}')" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                ${transaction.status === 'success' ? `
+                                    <button class="action-btn refund" onclick="refundTransaction('${transaction.id}')" title="Refund">
+                                        <i class="fas fa-undo"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            table.innerHTML = html;
+        }
+
+        // Payment method actions
+        function configurePaymentMethod(method) {
+            document.getElementById('configureModal').style.display = 'flex';
+        }
+
+        function closeConfigureModal() {
+            document.getElementById('configureModal').style.display = 'none';
+        }
+
+        function saveConfiguration() {
+            alert('Payment method configuration saved!');
+            closeConfigureModal();
+        }
+
+        function togglePaymentMethod(method) {
+            if (confirm(`Are you sure you want to toggle ${method} payment method?`)) {
+                alert(`${method} payment method toggled successfully!`);
+            }
+        }
+
+        // Refund actions
+        function openRefundModal() {
+            document.getElementById('refundModal').style.display = 'flex';
+        }
+
+        function closeRefundModal() {
+            document.getElementById('refundModal').style.display = 'none';
+        }
+
+        function processRefund() {
+            if (confirm('Process this refund?')) {
+                alert('Refund processed successfully!');
+                closeRefundModal();
+            }
+        }
+
+        function refundTransaction(transactionId) {
+            openRefundModal();
+        }
+
+        function viewTransaction(transactionId) {
+            alert(`Viewing transaction details: ${transactionId}`);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTransactions();
+            
+            // Toggle sidebar
+            document.getElementById('toggleSidebar').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            
+            // Close modals when clicking outside
+            ['configureModal', 'refundModal'].forEach(modalId => {
+                document.getElementById(modalId).addEventListener('click', (e) => {
+                    if (e.target.id === modalId) {
+                        document.getElementById(modalId).style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

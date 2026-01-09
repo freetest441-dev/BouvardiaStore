@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory - Bouvardia Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #9b59b6;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --sidebar: 250px;
+            --header: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar { width: var(--sidebar); background: var(--primary); color: white; position: fixed; height: 100vh; }
+        .main-content { flex: 1; margin-left: var(--sidebar); }
+        .admin-header { height: var(--header); background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .content-wrapper { padding: 30px; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-warning { background: var(--warning); }
+        .btn-danger { background: var(--danger); }
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar);
+            background: var(--primary);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--accent);
+        }
+
+        .menu-icon {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .menu-text {
+            flex: 1;
+        }
+
+        .menu-badge {
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        /* Filters */
+        .filters-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Inventory Table */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+            border-bottom: 2px solid #eee;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-size: 1.2rem;
+        }
+
+        .product-info h4 {
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .product-info .sku {
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .stock-cell {
+            font-weight: 600;
+        }
+
+        .stock-bar {
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .stock-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .stock-fill.high { background: var(--success); }
+        .stock-fill.medium { background: var(--warning); }
+        .stock-fill.low { background: var(--danger); }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .status-instock { background: rgba(39, 174, 96, 0.1); color: var(--success); }
+        .status-lowstock { background: rgba(243, 156, 18, 0.1); color: var(--warning); }
+        .status-outstock { background: rgba(231, 76, 60, 0.1); color: var(--danger); }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .action-btn.update {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .action-btn.history {
+            background: rgba(155, 89, 182, 0.1);
+            color: var(--accent);
+        }
+
+        /* Low Stock Alert */
+        .alert-box {
+            background: rgba(243, 156, 18, 0.1);
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .alert-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--warning);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .current-stock {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+           <div class="sidebar-header">
+                <a href="BouvardiaStore.html" class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <div class="logo-text">Bouvardia<span>Admin</span></div>
+                </a>
+                <button class="close-sidebar" id="closeSidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="menu-heading">Main</div>
+                <a href="dashboard.html" class="menu-item active">
+                    <i class="menu-icon fas fa-tachometer-alt"></i>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Store Management</div>
+                <a href="products.html" class="menu-item">
+                    <i class="menu-icon fas fa-shopping-bag"></i>
+                    <span class="menu-text">Products</span>
+                    <span class="menu-badge">45</span>
+                </a>
+                <a href="categories.html" class="menu-item">
+                    <i class="menu-icon fas fa-tags"></i>
+                    <span class="menu-text">Categories</span>
+                </a>
+                <a href="inventory.html" class="menu-item">
+                    <i class="menu-icon fas fa-boxes"></i>
+                    <span class="menu-text">Inventory</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Sales</div>
+                <a href="orders.html" class="menu-item">
+                    <i class="menu-icon fas fa-shopping-cart"></i>
+                    <span class="menu-text">Orders</span>
+                    <span class="menu-badge">12</span>
+                </a>
+                <a href="customers.html" class="menu-item">
+                    <i class="menu-icon fas fa-users"></i>
+                    <span class="menu-text">Customers</span>
+                </a>
+                <a href="payments.html" class="menu-item">
+                    <i class="menu-icon fas fa-credit-card"></i>
+                    <span class="menu-text">Payments</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Marketing</div>
+                <a href="coupons.html" class="menu-item">
+                    <i class="menu-icon fas fa-ticket-alt"></i>
+                    <span class="menu-text">Coupons</span>
+                </a>
+                <a href="reviews.html" class="menu-item">
+                    <i class="menu-icon fas fa-star"></i>
+                    <span class="menu-text">Reviews</span>
+                    <span class="menu-badge">23</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Settings</div>
+                <a href="settings.html" class="menu-item">
+                    <i class="menu-icon fas fa-cog"></i>
+                    <span class="menu-text">Settings</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <i class="menu-icon fas fa-user-shield"></i>
+                    <span class="menu-text">Admin Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="menu-icon fas fa-chart-bar"></i>
+                    <span class="menu-text">Reports</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggleSidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">Inventory Management</h1>
+                </div>
+                <div class="header-right">
+                    <!-- Same as dashboard -->
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h2 class="page-title">Stock Management</h2>
+                    <div>
+                        <button class="btn btn-success">
+                            <i class="fas fa-file-export"></i> Export CSV
+                        </button>
+                        <button class="btn btn-warning" onclick="openBulkUpdateModal()">
+                            <i class="fas fa-sync-alt"></i> Bulk Update
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Low Stock Alert -->
+                <div class="alert-box">
+                    <div class="alert-content">
+                        <div class="alert-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom: 5px;">Low Stock Alert</h4>
+                            <p>3 products are running low on stock</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-warning" onclick="filterLowStock()">
+                        View Low Stock
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>Search:</label>
+                        <input type="text" placeholder="Product name or SKU..." style="width: 250px;">
+                    </div>
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select id="stockFilter">
+                            <option value="all">All Status</option>
+                            <option value="in_stock">In Stock</option>
+                            <option value="low_stock">Low Stock</option>
+                            <option value="out_stock">Out of Stock</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Category:</label>
+                        <select>
+                            <option>All Categories</option>
+                            <option>Bouquets</option>
+                            <option>Plants</option>
+                            <option>Gift Sets</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="applyFilters()">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                </div>
+
+                <!-- Inventory Table -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>Category</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                                <th>Last Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable">
+                            <!-- Inventory items will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Summary -->
+                <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <div style="background: white; padding: 20px; border-radius: 10px; flex: 1; min-width: 200px; box-shadow: 0 3px 10px rgba(0,0,0,0.05);">
+                        <h4 style="color: #777; margin-bottom: 10px;">Total Products</h4>
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">156</div>
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 10px; flex: 1; min-width: 200px; box-shadow: 0 3px 10px rgba(0,0,0,0.05);">
+                        <h4 style="color: #777; margin-bottom: 10px;">In Stock</h4>
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--success);">142</div>
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 10px; flex: 1; min-width: 200px; box-shadow: 0 3px 10px rgba(0,0,0,0.05);">
+                        <h4 style="color: #777; margin-bottom: 10px;">Low Stock</h4>
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">3</div>
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 10px; flex: 1; min-width: 200px; box-shadow: 0 3px 10px rgba(0,0,0,0.05);">
+                        <h4 style="color: #777; margin-bottom: 10px;">Out of Stock</h4>
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">11</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Stock Modal -->
+    <div class="modal" id="updateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.5rem;">Update Stock</h2>
+                <button onclick="closeUpdateModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="current-stock">
+                    <h4 style="margin-bottom: 10px;">Royal Purple Bouvardia</h4>
+                    <div style="display: flex; justify-content: space-between;">
+                        <div>
+                            <div style="color: #777; font-size: 0.9rem;">Current Stock</div>
+                            <div style="font-size: 1.5rem; font-weight: 700;">25 units</div>
+                        </div>
+                        <div>
+                            <div style="color: #777; font-size: 0.9rem;">SKU</div>
+                            <div style="font-weight: 600;">BVD-001</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <form id="updateForm">
+                    <div class="form-group">
+                        <label>Adjustment Type</label>
+                        <select id="adjustmentType">
+                            <option value="add">Add Stock</option>
+                            <option value="remove">Remove Stock</option>
+                            <option value="set">Set Stock</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="quantity" placeholder="Enter quantity" min="1" value="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Reason</label>
+                        <select id="reason">
+                            <option value="restock">Restock from supplier</option>
+                            <option value="return">Customer return</option>
+                            <option value="damage">Damaged item</option>
+                            <option value="correction">Stock correction</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <input type="text" placeholder="Additional notes...">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" onclick="closeUpdateModal()">Cancel</button>
+                <button class="btn btn-success" onclick="updateStock()">Update Stock</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample inventory data
+        const inventory = [
+            {
+                id: 1,
+                name: "Royal Purple Bouvardia",
+                sku: "BVD-001",
+                category: "Bouquets",
+                stock: 25,
+                minStock: 10,
+                maxStock: 50,
+                status: "in_stock",
+                lastUpdated: "2023-12-10",
+                icon: "🌺"
+            },
+            {
+                id: 2,
+                name: "Peace Lily Plant",
+                sku: "PLT-002",
+                category: "Plants",
+                stock: 15,
+                minStock: 5,
+                maxStock: 30,
+                status: "in_stock",
+                lastUpdated: "2023-12-09",
+                icon: "🌿"
+            },
+            {
+                id: 3,
+                name: "Anniversary Gift Set",
+                sku: "GFT-003",
+                category: "Gift Sets",
+                stock: 8,
+                minStock: 5,
+                maxStock: 20,
+                status: "low_stock",
+                lastUpdated: "2023-12-08",
+                icon: "🎁"
+            },
+            {
+                id: 4,
+                name: "Rose Romance Bouquet",
+                sku: "ROS-004",
+                category: "Bouquets",
+                stock: 0,
+                minStock: 5,
+                maxStock: 25,
+                status: "out_stock",
+                lastUpdated: "2023-12-07",
+                icon: "🌹"
+            },
+            {
+                id: 5,
+                name: "Snake Plant",
+                sku: "PLT-005",
+                category: "Plants",
+                stock: 42,
+                minStock: 10,
+                maxStock: 50,
+                status: "in_stock",
+                lastUpdated: "2023-12-06",
+                icon: "🪴"
+            },
+            {
+                id: 6,
+                name: "Birthday Flower Package",
+                sku: "GFT-006",
+                category: "Gift Sets",
+                stock: 3,
+                minStock: 5,
+                maxStock: 15,
+                status: "low_stock",
+                lastUpdated: "2023-12-05",
+                icon: "🎂"
+            }
+        ];
+
+        // Render inventory table
+        function renderInventory() {
+            const table = document.getElementById('inventoryTable');
+            let html = '';
+            
+            inventory.forEach(item => {
+                let stockPercent = (item.stock / item.maxStock) * 100;
+                let stockBarClass = stockPercent > 50 ? 'high' : stockPercent > 20 ? 'medium' : 'low';
+                let statusText = item.status === 'in_stock' ? 'In Stock' : 
+                               item.status === 'low_stock' ? 'Low Stock' : 'Out of Stock';
+                let statusClass = item.status === 'in_stock' ? 'status-instock' :
+                                item.status === 'low_stock' ? 'status-lowstock' : 'status-outstock';
+                
+                html += `
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <div class="product-img">${item.icon}</div>
+                                <div class="product-info">
+                                    <h4>${item.name}</h4>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${item.sku}</td>
+                        <td>${item.category}</td>
+                        <td class="stock-cell">
+                            ${item.stock} units
+                            <div class="stock-bar">
+                                <div class="stock-fill ${stockBarClass}" style="width: ${stockPercent}%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </td>
+                        <td>${item.lastUpdated}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn update" onclick="openUpdateModal(${item.id})" title="Update Stock">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn history" onclick="viewHistory(${item.id})" title="View History">
+                                    <i class="fas fa-history"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            table.innerHTML = html;
+        }
+
+        // Filter functions
+        function applyFilters() {
+            const status = document.getElementById('stockFilter').value;
+            alert(`Filtering by: ${status}`);
+            // In real app, filter inventory data and re-render
+        }
+
+        function filterLowStock() {
+            document.getElementById('stockFilter').value = 'low_stock';
+            applyFilters();
+        }
+
+        // Modal functions
+        let currentProductId = null;
+
+        function openUpdateModal(productId) {
+            currentProductId = productId;
+            document.getElementById('updateModal').style.display = 'flex';
+        }
+
+        function closeUpdateModal() {
+            document.getElementById('updateModal').style.display = 'none';
+            currentProductId = null;
+        }
+
+        function updateStock() {
+            const type = document.getElementById('adjustmentType').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const reason = document.getElementById('reason').value;
+            
+            if (confirm(`Update stock with ${type} operation of ${quantity} units?`)) {
+                alert('Stock updated successfully!');
+                closeUpdateModal();
+            }
+        }
+
+        function viewHistory(productId) {
+            alert(`Showing stock history for product #${productId}`);
+        }
+
+        function openBulkUpdateModal() {
+            alert('Bulk update modal would open here');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderInventory();
+            
+            // Toggle sidebar
+            document.getElementById('toggleSidebar').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            
+            // Close modal when clicking outside
+            document.getElementById('updateModal').addEventListener('click', (e) => {
+                if (e.target.id === 'updateModal') {
+                    closeUpdateModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

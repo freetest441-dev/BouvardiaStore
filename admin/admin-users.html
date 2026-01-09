@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Users - Bouvardia Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #9b59b6;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --sidebar: 250px;
+            --header: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar { width: var(--sidebar); background: var(--primary); color: white; position: fixed; height: 100vh; }
+        .main-content { flex: 1; margin-left: var(--sidebar); }
+        .admin-header { height: var(--header); background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .content-wrapper { padding: 30px; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-warning { background: var(--warning); }
+        .btn-danger { background: var(--danger); }
+        .btn-info { background: var(--info); }
+
+        /* Admin Users Grid */
+        .admins-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .admin-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-color: #eee;
+        }
+
+        .admin-header-card {
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            position: relative;
+        }
+
+        .admin-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #8e44ad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 600;
+            border: 4px solid rgba(255,255,255,0.2);
+        }
+
+        .admin-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .admin-email {
+            text-align: center;
+            opacity: 0.9;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .admin-status {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .admin-body {
+            padding: 25px;
+        }
+
+        .admin-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            color: #777;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .role-super-admin { background: rgba(231, 76, 60, 0.1); color: var(--danger); }
+        .role-admin { background: rgba(52, 152, 219, 0.1); color: var(--info); }
+        .role-manager { background: rgba(155, 89, 182, 0.1); color: var(--accent); }
+        .role-editor { background: rgba(39, 174, 96, 0.1); color: var(--success); }
+
+        .permissions-list {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .permissions-list h4 {
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .permission-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .permission-item i {
+            color: var(--success);
+            font-size: 0.8rem;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .action-btn.edit {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .action-btn.permissions {
+            background: rgba(155, 89, 182, 0.1);
+            color: var(--accent);
+        }
+
+        .action-btn.delete {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Filters */
+        .filters-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Role Statistics */
+        .role-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            text-align: center;
+            border-top: 4px solid var(--accent);
+        }
+
+        .stat-card.super-admin { border-color: var(--danger); }
+        .stat-card.admin { border-color: var(--info); }
+        .stat-card.manager { border-color: var(--accent); }
+        .stat-card.editor { border-color: var(--success); }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .stat-icon.super-admin { background: var(--danger); }
+        .stat-icon.admin { background: var(--info); }
+        .stat-icon.manager { background: var(--accent); }
+        .stat-icon.editor { background: var(--success); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        /* Activity Log */
+        .activity-log {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .log-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .log-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .log-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .log-icon.login { background: var(--success); }
+        .log-icon.settings { background: var(--info); }
+        .log-icon.products { background: var(--accent); }
+        .log-icon.users { background: var(--warning); }
+
+        .log-content {
+            flex: 1;
+        }
+
+        .log-text {
+            margin-bottom: 5px;
+        }
+
+        .log-time {
+            color: #777;
+            font-size: 0.8rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #777;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Permissions Grid */
+        .permissions-grid-modal {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .permission-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s;
+        }
+
+        .permission-card:hover {
+            border-color: var(--accent);
+            background: rgba(155, 89, 182, 0.05);
+        }
+
+        .permission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .permission-title {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .permission-description {
+            color: #777;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Same as dashboard -->
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggleSidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">Admin Users Management</h1>
+                </div>
+                <div class="header-right">
+                    <!-- Same as dashboard -->
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h2 class="page-title">Administrator Accounts</h2>
+                    <button class="btn" onclick="openAdminModal()">
+                        <i class="fas fa-user-plus"></i> Add Admin User
+                    </button>
+                </div>
+
+                <!-- Role Statistics -->
+                <div class="role-stats">
+                    <div class="stat-card super-admin">
+                        <div class="stat-icon super-admin">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="stat-value">1</div>
+                        <div class="stat-label">Super Admin</div>
+                    </div>
+                    <div class="stat-card admin">
+                        <div class="stat-icon admin">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Administrators</div>
+                    </div>
+                    <div class="stat-card manager">
+                        <div class="stat-icon manager">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="stat-value">2</div>
+                        <div class="stat-label">Managers</div>
+                    </div>
+                    <div class="stat-card editor">
+                        <div class="stat-icon editor">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <div class="stat-value">4</div>
+                        <div class="stat-label">Editors</div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>Role:</label>
+                        <select onchange="filterAdmins()">
+                            <option value="all">All Roles</option>
+                            <option value="super-admin">Super Admin</option>
+                            <option value="admin">Administrator</option>
+                            <option value="manager">Manager</option>
+                            <option value="editor">Editor</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select onchange="filterAdmins()">
+                            <option value="all">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Search:</label>
+                        <input type="text" placeholder="Name or email..." onkeyup="searchAdmins()">
+                    </div>
+                    <button class="btn" onclick="resetFilters()">
+                        <i class="fas fa-redo"></i> Reset Filters
+                    </button>
+                </div>
+
+                <!-- Admin Users Grid -->
+                <div class="admins-grid" id="adminsGrid">
+                    <!-- Admin cards will be loaded here -->
+                </div>
+
+                <!-- Activity Log -->
+                <div class="activity-log">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">Recent Admin Activity</h3>
+                    <div class="log-list" id="activityLog">
+                        <!-- Activity logs will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" style="display: none; text-align: center; padding: 60px 20px;">
+                    <i class="fas fa-user-shield" style="font-size: 4rem; color: #ddd; margin-bottom: 20px;"></i>
+                    <h3 style="color: #777; margin-bottom: 10px;">No Admin Users Found</h3>
+                    <p style="color: #999;">Try adjusting your filters or add a new admin user</p>
+                    <button class="btn" onclick="openAdminModal()" style="margin-top: 20px;">
+                        <i class="fas fa-user-plus"></i> Add Admin User
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Admin Modal -->
+    <div class="modal" id="adminModal" action="admin-backend/admin-users.php">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.5rem;">Add New Admin User</h2>
+                <button onclick="closeAdminModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="adminForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>First Name *</label>
+                            <input type="text" placeholder="John" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name *</label>
+                            <input type="text" placeholder="Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Email Address *</label>
+                            <input type="email" placeholder="john.doe@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" placeholder="+1 (555) 123-4567">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Password *</label>
+                            <input type="password" placeholder="Create a strong password" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password *</label>
+                            <input type="password" placeholder="Confirm password" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Admin Role *</label>
+                        <select id="adminRole" onchange="showPermissions()" required>
+                            <option value="">Select Role</option>
+                            <option value="super-admin">Super Admin</option>
+                            <option value="admin">Administrator</option>
+                            <option value="manager">Manager</option>
+                            <option value="editor">Editor</option>
+                            <option value="custom">Custom Role</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="permissionsSection" style="display: none;">
+                        <label>Permissions</label>
+                        <div class="permissions-grid-modal">
+                            <div class="permission-card">
+                                <div class="permission-header">
+                                    <div class="permission-title">Dashboard</div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="permission-description">View dashboard and statistics</div>
+                            </div>
+
+                            <div class="permission-card">
+                                <div class="permission-header">
+                                    <div class="permission-title">Products</div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="permission-description">Manage products and inventory</div>
+                            </div>
+
+                            <div class="permission-card">
+                                <div class="permission-header">
+                                    <div class="permission-title">Orders</div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="permission-description">View and manage orders</div>
+                            </div>
+
+                            <div class="permission-card">
+                                <div class="permission-header">
+                                    <div class="permission-title">Customers</div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="permission-description">Manage customer accounts</div>
+                            </div>
+
+                            <div class="permission-card">
+                                <div class="permission-header">
+                                    <div class="permission-title">Settings</div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="permission-description">Change system settings</div>
+                            </div>
+
+                            <div class="permission-card">
+                                <div class="permission-header">
+                                    <div class="permission-title">Admin Users</div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="permission-description">Manage admin accounts</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="suspended">Suspended</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea placeholder="Additional notes about this admin..." rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" checked> Send welcome email with login details
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" style="background: #ddd; color: #666;" onclick="closeAdminModal()">
+                    Cancel
+                </button>
+                <button class="btn btn-success" onclick="saveAdmin()">
+                    <i class="fas fa-save"></i> Save Admin User
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Permissions Modal -->
+    <div class="modal" id="permissionsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.5rem;">Manage Permissions</h2>
+                <button onclick="closePermissionsModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div class="admin-avatar" style="width: 60px; height: 60px; margin: 0 auto 10px;">
+                        JS
+                    </div>
+                    <h3 style="margin-bottom: 5px;">John Smith</h3>
+                    <div style="color: #777; font-size: 0.9rem;">john.smith@example.com</div>
+                    <div class="role-badge role-admin" style="margin-top: 10px;">Administrator</div>
+                </div>
+
+                <div class="permissions-grid-modal">
+                    <div class="permission-card">
+                        <div class="permission-header">
+                            <div class="permission-title">Dashboard Access</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="permission-description">View dashboard and analytics</div>
+                    </div>
+
+                    <div class="permission-card">
+                        <div class="permission-header">
+                            <div class="permission-title">Product Management</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="permission-description">Add, edit, delete products</div>
+                    </div>
+
+                    <div class="permission-card">
+                        <div class="permission-header">
+                            <div class="permission-title">Order Management</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="permission-description">View and process orders</div>
+                    </div>
+
+                    <div class="permission-card">
+                        <div class="permission-header">
+                            <div class="permission-title">Customer Management</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="permission-description">View and manage customers</div>
+                    </div>
+
+                    <div class="permission-card">
+                        <div class="permission-header">
+                            <div class="permission-title">Inventory Management</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="permission-description">Manage stock and inventory</div>
+                    </div>
+
+                    <div class="permission-card">
+                        <div class="permission-header">
+                            <div class="permission-title">Content Management</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="permission-description">Manage pages and content</div>
+                    </div>
+
+                    <div class="permission-card">
+                        <div class="permission-header">
+                            <div class="permission-title">Reports Access</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="permission-description">View sales and analytics reports</div>
+                    </div>
+
+                    <div class="permission-card">
+                        <div class="permission-header">
+                            <div class="permission-title">Settings Access</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="permission-description">Change system settings</div>
+                    </div>
+
+                    <div class="permission-card">
+                        <div class="permission-header">
+                            <div class="permission-title">Admin User Management</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="permission-description">Add/edit other admin users</div>
+                    </div>
+
+                    <div class="permission-card">
+                        <div class="permission-header">
+                            <div class="permission-title">Payment Management</div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="permission-description">Manage payment gateways</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" style="background: #ddd; color: #666;" onclick="closePermissionsModal()">
+                    Cancel
+                </button>
+                <button class="btn btn-success" onclick="savePermissions()">
+                    <i class="fas fa-save"></i> Save Permissions
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample admin users data
+        const adminUsers = [
+            {
+                id: 1,
+                firstName: "John",
+                lastName: "Smith",
+                email: "john.smith@example.com",
+                phone: "+1 (555) 123-4567",
+                role: "super-admin",
+                status: "active",
+                joinDate: "Jan 15, 2023",
+                lastLogin: "Dec 15, 2023 14:30",
+                permissions: ["all"],
+                initials: "JS"
+            },
+            {
+                id: 2,
+                firstName: "Emma",
+                lastName: "Johnson",
+                email: "emma.j@example.com",
+                phone: "+1 (555) 987-6543",
+                role: "admin",
+                status: "active",
+                joinDate: "Mar 22, 2023",
+                lastLogin: "Dec 15, 2023 11:15",
+                permissions: ["dashboard", "products", "orders", "customers", "reports"],
+                initials: "EJ"
+            },
+            {
+                id: 3,
+                firstName: "Michael",
+                lastName: "Brown",
+                email: "michael.b@example.com",
+                phone: "+1 (555) 456-7890",
+                role: "manager",
+                status: "active",
+                joinDate: "May 10, 2023",
+                lastLogin: "Dec 14, 2023 09:45",
+                permissions: ["dashboard", "products", "orders", "inventory"],
+                initials: "MB"
+            },
+            {
+                id: 4,
+                firstName: "Sarah",
+                lastName: "Wilson",
+                email: "sarah.w@example.com",
+                phone: "+1 (555) 321-0987",
+                role: "editor",
+                status: "inactive",
+                joinDate: "Aug 5, 2023",
+                lastLogin: "Dec 10, 2023 16:20",
+                permissions: ["dashboard", "products", "content"],
+                initials: "SW"
+            },
+            {
+                id: 5,
+                firstName: "David",
+                lastName: "Lee",
+                email: "david.lee@example.com",
+                phone: "+1 (555) 654-3210",
+                role: "admin",
+                status: "active",
+                joinDate: "Feb 18, 2023",
+                lastLogin: "Dec 15, 2023 13:10",
+                permissions: ["dashboard", "products", "orders", "customers", "reports", "payments"],
+                initials: "DL"
+            },
+            {
+                id: 6,
+                firstName: "Lisa",
+                lastName: "Anderson",
+                email: "lisa.a@example.com",
+                phone: "+1 (555) 789-0123",
+                role: "editor",
+                status: "active",
+                joinDate: "Dec 5, 2022",
+                lastLogin: "Dec 15, 2023 10:30",
+                permissions: ["dashboard", "products", "content"],
+                initials: "LA"
+            }
+        ];
+
+        // Sample activity logs
+        const activityLogs = [
+            {
+                id: 1,
+                admin: "John Smith",
+                action: "Logged in",
+                type: "login",
+                time: "2 minutes ago",
+                details: "From IP: 192.168.1.100"
+            },
+            {
+                id: 2,
+                admin: "Emma Johnson",
+                action: "Updated product inventory",
+                type: "products",
+                time: "15 minutes ago",
+                details: "Royal Purple Bouvardia stock increased"
+            },
+            {
+                id: 3,
+                admin: "Michael Brown",
+                action: "Processed order #ORD-7842",
+                type: "products",
+                time: "45 minutes ago",
+                details: "Order marked as shipped"
+            },
+            {
+                id: 4,
+                admin: "David Lee",
+                action: "Updated store settings",
+                type: "settings",
+                time: "2 hours ago",
+                details: "Changed shipping rates"
+            },
+            {
+                id: 5,
+                admin: "Lisa Anderson",
+                action: "Added new product",
+                type: "products",
+                time: "3 hours ago",
+                details: "Added 'Winter Special Bouquet'"
+            },
+            {
+                id: 6,
+                admin: "John Smith",
+                action: "Added new admin user",
+                type: "users",
+                time: "5 hours ago",
+                details: "Created account for Robert Taylor"
+            }
+        ];
+
+        // Render admin users grid
+        function renderAdmins() {
+            const grid = document.getElementById('adminsGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (adminUsers.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            grid.style.display = 'grid';
+            emptyState.style.display = 'none';
+            
+            let html = '';
+            
+            adminUsers.forEach(admin => {
+                const roleClass = `role-${admin.role.replace(' ', '-')}`;
+                const roleText = admin.role.replace('-', ' ').split(' ').map(word => 
+                    word.charAt(0).toUpperCase() + word.slice(1)
+                ).join(' ');
+                
+                const statusText = admin.status.charAt(0).toUpperCase() + admin.status.slice(1);
+                const statusColor = admin.status === 'active' ? 'var(--success)' : 
+                                   admin.status === 'inactive' ? 'var(--warning)' : 'var(--danger)';
+                
+                html += `
+                    <div class="admin-card">
+                        <div class="admin-header-card">
+                            <div class="admin-avatar">${admin.initials}</div>
+                            <div class="admin-name">${admin.firstName} ${admin.lastName}</div>
+                            <div class="admin-email">${admin.email}</div>
+                            <div class="admin-status" style="background: ${statusColor}22; color: ${statusColor};">
+                                ${statusText}
+                            </div>
+                        </div>
+                        
+                        <div class="admin-body">
+                            <div class="admin-details">
+                                <div class="detail-item">
+                                    <div class="detail-label">Role</div>
+                                    <div class="detail-value">
+                                        <span class="role-badge ${roleClass}">${roleText}</span>
+                                    </div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Joined</div>
+                                    <div class="detail-value">${admin.joinDate}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Last Login</div>
+                                    <div class="detail-value">${admin.lastLogin}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Phone</div>
+                                    <div class="detail-value">${admin.phone}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="permissions-list">
+                                <h4>Key Permissions</h4>
+                                <div class="permissions-grid">
+                                    ${admin.permissions.includes('all') ? `
+                                        <div class="permission-item">
+                                            <i class="fas fa-check"></i>
+                                            <span>Full Access</span>
+                                        </div>
+                                    ` : `
+                                        ${admin.permissions.includes('dashboard') ? `
+                                            <div class="permission-item">
+                                                <i class="fas fa-check"></i>
+                                                <span>Dashboard</span>
+                                            </div>
+                                        ` : ''}
+                                        ${admin.permissions.includes('products') ? `
+                                            <div class="permission-item">
+                                                <i class="fas fa-check"></i>
+                                                <span>Products</span>
+                                            </div>
+                                        ` : ''}
+                                        ${admin.permissions.includes('orders') ? `
+                                            <div class="permission-item">
+                                                <i class="fas fa-check"></i>
+                                                <span>Orders</span>
+                                            </div>
+                                        ` : ''}
+                                        ${admin.permissions.includes('customers') ? `
+                                            <div class="permission-item">
+                                                <i class="fas fa-check"></i>
+                                                <span>Customers</span>
+                                            </div>
+                                        ` : ''}
+                                        ${admin.permissions.includes('reports') ? `
+                                            <div class="permission-item">
+                                                <i class="fas fa-check"></i>
+                                                <span>Reports</span>
+                                            </div>
+                                        ` : ''}
+                                    `}
+                                </div>
+                            </div>
+                            
+                            <div class="admin-actions">
+                                <button class="action-btn edit" onclick="editAdmin(${admin.id})">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="action-btn permissions" onclick="managePermissions(${admin.id})">
+                                    <i class="fas fa-user-lock"></i> Permissions
+                                </button>
+                                ${admin.role !== 'super-admin' ? `
+                                    <button class="action-btn delete" onclick="deleteAdmin(${admin.id})">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            grid.innerHTML = html;
+        }
+
+        // Render activity logs
+        function renderActivityLogs() {
+            const logContainer = document.getElementById('activityLog');
+            let html = '';
+            
+            activityLogs.forEach(log => {
+                const iconClass = `log-icon ${log.type}`;
+                const icon = log.type === 'login' ? 'fas fa-sign-in-alt' :
+                           log.type === 'settings' ? 'fas fa-cog' :
+                           log.type === 'products' ? 'fas fa-box' : 'fas fa-users';
+                
+                html += `
+                    <div class="log-item">
+                        <div class="${iconClass}">
+                            <i class="${icon}"></i>
+                        </div>
+                        <div class="log-content">
+                            <div class="log-text">
+                                <strong>${log.admin}</strong> ${log.action}
+                            </div>
+                            <div class="log-time">${log.time} • ${log.details}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            logContainer.innerHTML = html;
+        }
+
+        // Filter functions
+        function filterAdmins() {
+            alert('Filtering admins...');
+        }
+
+        function searchAdmins() {
+            alert('Searching admins...');
+        }
+
+        function resetFilters() {
+            alert('Filters reset');
+        }
+
+        // Modal functions
+        function openAdminModal(adminId = null) {
+            const modal = document.getElementById('adminModal');
+            
+            if (adminId) {
+                document.querySelector('.modal-header h2').textContent = 'Edit Admin User';
+                // Populate form with admin data
+            } else {
+                document.querySelector('.modal-header h2').textContent = 'Add New Admin User';
+                document.getElementById('adminForm').reset();
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').style.display = 'none';
+        }
+
+        function showPermissions() {
+            const role = document.getElementById('adminRole').value;
+            const permissionsSection = document.getElementById('permissionsSection');
+            
+            if (role === 'custom') {
+                permissionsSection.style.display = 'block';
+            } else {
+                permissionsSection.style.display = 'none';
+            }
+        }
+
+        function saveAdmin() {
+            alert('Admin user saved successfully!');
+            closeAdminModal();
+        }
+
+        function editAdmin(id) {
+            openAdminModal(id);
+        }
+
+        function managePermissions(id) {
+            document.getElementById('permissionsModal').style.display = 'flex';
+        }
+
+        function closePermissionsModal() {
+            document.getElementById('permissionsModal').style.display = 'none';
+        }
+
+        function savePermissions() {
+            alert('Permissions saved successfully!');
+            closePermissionsModal();
+        }
+
+        function deleteAdmin(id) {
+            if (confirm('Are you sure you want to delete this admin user? This action cannot be undone.')) {
+                alert('Admin user deleted successfully!');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAdmins();
+            renderActivityLogs();
+            
+            // Toggle sidebar
+            document.getElementById('toggleSidebar').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            
+            // Close modals when clicking outside
+            ['adminModal', 'permissionsModal'].forEach(modalId => {
+                document.getElementById(modalId).addEventListener('click', (e) => {
+                    if (e.target.id === modalId) {
+                        document.getElementById(modalId).style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

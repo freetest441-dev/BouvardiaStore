@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Bouvardia Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #9b59b6;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --sidebar: 250px;
+            --header: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar { width: var(--sidebar); background: var(--primary); color: white; position: fixed; height: 100vh; }
+        .main-content { flex: 1; margin-left: var(--sidebar); }
+        .admin-header { height: var(--header); background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .content-wrapper { padding: 30px; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar);
+            background: var(--primary);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--accent);
+        }
+
+        .menu-icon {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .menu-text {
+            flex: 1;
+        }
+
+        .menu-badge {
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        /* Categories List */
+        .categories-list {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s;
+        }
+
+        .category-item:hover {
+            background: #f9f9f9;
+        }
+
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), #8e44ad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .category-info {
+            flex: 1;
+        }
+
+        .category-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .category-meta {
+            display: flex;
+            gap: 20px;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .product-count {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .category-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .action-btn.edit {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .action-btn.delete {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #777;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        /* Tree View */
+        .category-tree {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .tree-item {
+            margin-bottom: 10px;
+        }
+
+        .tree-content {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        .tree-toggle {
+            margin-right: 10px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .tree-children {
+            margin-left: 30px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .tree-children.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+          <!-- Sidebar -->
+            <div class="sidebar-header">
+                <a href="BouvardiaStore.html" class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <div class="logo-text">Bouvardia<span>Admin</span></div>
+                </a>
+                <button class="close-sidebar" id="closeSidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="menu-heading">Main</div>
+                <a href="dashboard.html" class="menu-item active">
+                    <i class="menu-icon fas fa-tachometer-alt"></i>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Store Management</div>
+                <a href="products.html" class="menu-item">
+                    <i class="menu-icon fas fa-shopping-bag"></i>
+                    <span class="menu-text">Products</span>
+                    <span class="menu-badge">45</span>
+                </a>
+                <a href="categories.html" class="menu-item">
+                    <i class="menu-icon fas fa-tags"></i>
+                    <span class="menu-text">Categories</span>
+                </a>
+                <a href="inventory.html" class="menu-item">
+                    <i class="menu-icon fas fa-boxes"></i>
+                    <span class="menu-text">Inventory</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Sales</div>
+                <a href="orders.html" class="menu-item">
+                    <i class="menu-icon fas fa-shopping-cart"></i>
+                    <span class="menu-text">Orders</span>
+                    <span class="menu-badge">12</span>
+                </a>
+                <a href="customers.html" class="menu-item">
+                    <i class="menu-icon fas fa-users"></i>
+                    <span class="menu-text">Customers</span>
+                </a>
+                <a href="payments.html" class="menu-item">
+                    <i class="menu-icon fas fa-credit-card"></i>
+                    <span class="menu-text">Payments</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Marketing</div>
+                <a href="coupons.html" class="menu-item">
+                    <i class="menu-icon fas fa-ticket-alt"></i>
+                    <span class="menu-text">Coupons</span>
+                </a>
+                <a href="reviews.html" class="menu-item">
+                    <i class="menu-icon fas fa-star"></i>
+                    <span class="menu-text">Reviews</span>
+                    <span class="menu-badge">23</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <div class="menu-heading">Settings</div>
+                <a href="settings.html" class="menu-item">
+                    <i class="menu-icon fas fa-cog"></i>
+                    <span class="menu-text">Settings</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <i class="menu-icon fas fa-user-shield"></i>
+                    <span class="menu-text">Admin Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="menu-icon fas fa-chart-bar"></i>
+                    <span class="menu-text">Reports</span>
+                </a>
+            </div>
+        </aside>
+
+        
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" id="toggleSidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">Categories Management</h1>
+                </div>
+                <div class="header-right">
+                    <!-- Same as dashboard -->
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h2 class="page-title">Product Categories</h2>
+                    <button class="btn" onclick="openCategoryModal()">
+                        <i class="fas fa-plus"></i> Add Category
+                    </button>
+                </div>
+
+                <!-- Categories List -->
+                <div class="categories-list" id="categoriesList">
+                    <!-- Categories will be loaded here -->
+                </div>
+
+                <!-- Tree View -->
+                <div style="margin-top: 30px;">
+                    <h3 style="margin-bottom: 20px; color: var(--primary);">Category Tree View</h3>
+                    <div class="category-tree" id="categoryTree">
+                        <!-- Tree will be generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Category Modal -->
+    <div class="modal" id="categoryModal" action="admin-backend/categories.php">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.5rem;">Add New Category</h2>
+                <button onclick="closeCategoryModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm">
+                    <div class="form-group">
+                        <label>Category Name *</label>
+                        <input type="text" placeholder="Enter category name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Slug (URL) *</label>
+                        <input type="text" placeholder="category-name" required>
+                        <small style="color: #777; font-size: 0.9rem;">Used in URLs (lowercase, hyphens)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Parent Category</label>
+                        <select>
+                            <option value="">None (Top Level)</option>
+                            <option>Flowers</option>
+                            <option>Plants</option>
+                            <option>Gifts</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea placeholder="Category description..." rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Icon</label>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+                            <div style="width: 40px; height: 40px; border-radius: 8px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-spa"></i>
+                            </div>
+                            <div style="width: 40px; height: 40px; border-radius: 8px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div style="width: 40px; height: 40px; border-radius: 8px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-gift"></i>
+                            </div>
+                            <div style="width: 40px; height: 40px; border-radius: 8px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" checked> Active
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" onclick="closeCategoryModal()">Cancel</button>
+                <button class="btn btn-success" onclick="saveCategory()">Save Category</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample categories data
+        const categories = [
+            {
+                id: 1,
+                name: "Bouquets",
+                slug: "bouquets",
+                products: 45,
+                description: "Fresh flower arrangements",
+                icon: "fas fa-spa",
+                color: "#9b59b6",
+                parent: null,
+                children: [2, 3]
+            },
+            {
+                id: 2,
+                name: "Roses",
+                slug: "roses",
+                products: 18,
+                description: "Rose arrangements",
+                icon: "fas fa-heart",
+                color: "#e74c3c",
+                parent: 1
+            },
+            {
+                id: 3,
+                name: "Bouvardia",
+                slug: "bouvardia",
+                products: 12,
+                description: "Special bouvardia arrangements",
+                icon: "fas fa-spa",
+                color: "#8e44ad",
+                parent: 1
+            },
+            {
+                id: 4,
+                name: "Indoor Plants",
+                slug: "indoor-plants",
+                products: 28,
+                description: "House plants for indoors",
+                icon: "fas fa-leaf",
+                color: "#27ae60",
+                parent: null,
+                children: [5]
+            },
+            {
+                id: 5,
+                name: "Low Maintenance",
+                slug: "low-maintenance",
+                products: 15,
+                description: "Easy to care plants",
+                icon: "fas fa-sun",
+                color: "#f39c12",
+                parent: 4
+            },
+            {
+                id: 6,
+                name: "Gift Sets",
+                slug: "gift-sets",
+                products: 32,
+                description: "Complete gift packages",
+                icon: "fas fa-gift",
+                color: "#3498db",
+                parent: null
+            }
+        ];
+
+        // Render categories list
+        function renderCategories() {
+            const container = document.getElementById('categoriesList');
+            
+            if (categories.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-tags"></i>
+                        <h3>No Categories Found</h3>
+                        <p>Add your first category to get started</p>
+                        <button class="btn" onclick="openCategoryModal()" style="margin-top: 20px;">
+                            <i class="fas fa-plus"></i> Add Category
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            
+            categories.forEach(category => {
+                if (!category.parent) { // Only show top-level categories in main list
+                    html += `
+                        <div class="category-item">
+                            <div class="category-icon" style="background: linear-gradient(135deg, ${category.color}, ${category.color}99);">
+                                <i class="${category.icon}"></i>
+                            </div>
+                            <div class="category-info">
+                                <div class="category-name">${category.name}</div>
+                                <div class="category-meta">
+                                    <span class="product-count">
+                                        <i class="fas fa-box"></i> ${category.products} products
+                                    </span>
+                                    <span>
+                                        <i class="fas fa-link"></i> /${category.slug}
+                                    </span>
+                                    ${category.children ? `
+                                        <span>
+                                            <i class="fas fa-folder"></i> ${category.children.length} subcategories
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            <div class="category-actions">
+                                <button class="action-btn edit" onclick="editCategory(${category.id})">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="action-btn delete" onclick="deleteCategory(${category.id})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Render category tree
+        function renderCategoryTree() {
+            const tree = document.getElementById('categoryTree');
+            
+            function buildTree(parentId = null, level = 0) {
+                let html = '';
+                const children = categories.filter(cat => cat.parent === parentId);
+                
+                children.forEach(category => {
+                    const hasChildren = category.children && category.children.length > 0;
+                    
+                    html += `
+                        <li class="tree-item">
+                            <div class="tree-content" style="margin-left: ${level * 20}px;">
+                                ${hasChildren ? `
+                                    <span class="tree-toggle" onclick="toggleTreeItem(${category.id})">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </span>
+                                ` : '<span style="width: 20px;"></span>'}
+                                <div class="category-icon" style="width: 35px; height: 35px; margin-right: 10px; background: ${category.color};">
+                                    <i class="${category.icon}" style="font-size: 0.9rem;"></i>
+                                </div>
+                                <div class="category-info" style="flex: 1;">
+                                    <div class="category-name" style="font-size: 1rem;">${category.name}</div>
+                                    <div class="category-meta" style="font-size: 0.8rem;">
+                                        ${category.products} products
+                                    </div>
+                                </div>
+                                <div class="category-actions">
+                                    <button class="action-btn edit" onclick="editCategory(${category.id})" style="padding: 5px 10px;">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            ${hasChildren ? `
+                                <ul class="tree-children" id="tree-${category.id}">
+                                    ${buildTree(category.id, level + 1)}
+                                </ul>
+                            ` : ''}
+                        </li>
+                    `;
+                });
+                
+                return html;
+            }
+            
+            tree.innerHTML = buildTree();
+        }
+
+        // Toggle tree item
+        function toggleTreeItem(id) {
+            const children = document.getElementById(`tree-${id}`);
+            const toggle = event.target.closest('.tree-toggle');
+            
+            if (children.classList.contains('show')) {
+                children.classList.remove('show');
+                toggle.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            } else {
+                children.classList.add('show');
+                toggle.innerHTML = '<i class="fas fa-chevron-down"></i>';
+            }
+        }
+
+        // Modal functions
+        function openCategoryModal(categoryId = null) {
+            const modal = document.getElementById('categoryModal');
+            
+            if (categoryId) {
+                document.querySelector('.modal-header h2').textContent = 'Edit Category';
+                // Populate form with category data
+            } else {
+                document.querySelector('.modal-header h2').textContent = 'Add New Category';
+                document.getElementById('categoryForm').reset();
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').style.display = 'none';
+        }
+
+        function saveCategory() {
+            alert('Category saved successfully!');
+            closeCategoryModal();
+        }
+
+        function editCategory(id) {
+            openCategoryModal(id);
+        }
+
+        function deleteCategory(id) {
+            if (confirm('Are you sure you want to delete this category? All products in this category will need to be reassigned.')) {
+                alert('Category deleted successfully!');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderCategoryTree();
+            
+            // Toggle sidebar
+            document.getElementById('toggleSidebar').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            
+            // Close modal when clicking outside
+            document.getElementById('categoryModal').addEventListener('click', (e) => {
+                if (e.target.id === 'categoryModal') {
+                    closeCategoryModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
